@@ -17,6 +17,11 @@ ACCENT = "#2563EB"
 REGULAR = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
 
+_WIN_FONTS = Path("C:/Windows/Fonts")
+if _WIN_FONTS.exists():
+    REGULAR = str(_WIN_FONTS / "msyh.ttc")
+    BOLD = str(_WIN_FONTS / "msyhbd.ttc")
+
 
 def font(size, bold=False):
     return ImageFont.truetype(BOLD if bold else REGULAR, size)
@@ -80,15 +85,15 @@ def build_three_views():
     card_w, card_h = 785, 590
     paste_card(board, load_crop("view-front.png"), (90, 275, card_w, card_h))
     text(draw, (106, 882), "01 正视图 / FRONT", 28, INK, True)
-    text(draw, (106, 922), "圆角一体化 45° 斜撑支架（无侧夹与调节机构），中央走线口 + 平齐转盘", 20, SECONDARY)
+    text(draw, (106, 922), "圆角一体化 60° 斜撑支架（无侧夹与调节机构），中央走线口 + 平齐转盘", 20, SECONDARY)
 
     paste_card(board, load_crop("view-right.png"), (925, 275, card_w, card_h))
     text(draw, (941, 882), "02 右视图 / RIGHT", 28, INK, True)
-    text(draw, (941, 922), "托脚底部增设 16.5 mm 渐缩加强筋优化应力；45° 一体化斜撑与平齐转盘", 20, SECONDARY)
+    text(draw, (941, 922), "托脚双爪整体包覆手机底边并让出走线口；60° 一体化斜撑与平齐转盘", 20, SECONDARY)
 
     paste_card(board, load_crop("view-top.png"), (90, 995, card_w, card_h))
     text(draw, (106, 1602), "03 俯视图 / TOP", 28, INK, True)
-    text(draw, (106, 1642), "Ø126 mm 深灰单轴转盘（径向间隙 0.8 mm），开放式托脚适配任意机宽", 20, SECONDARY)
+    text(draw, (106, 1642), "Ø52 mm 深灰单轴转盘（径向间隙 0.8 mm），开放式托脚适配任意机宽", 20, SECONDARY)
 
     paste_card(board, load_crop("view-back.png"), (925, 995, card_w, card_h))
     text(draw, (941, 1602), "04 后视图 / REAR", 28, INK, True)
@@ -103,19 +108,20 @@ def build_three_views():
     draw.line((sx + 38, sy + 84, sx + sw - 38, sy + 84), fill=RULE, width=2)
 
     specs = [
-        ("遥控器式后盖", "底部双插舌+顶部导梁按压弹扣（下按 1.5mm 即脱扣开启，无卡死）"),
+        ("遥控器式后盖", "底部双插舌+顶部双弹性梁按压弹扣（下按 1.4mm 即脱扣开启，无卡死）"),
         ("底部向上锁紧", "转盘底面设 4×M3 沉头通孔 + 前 2×Ø5.5 定位销，由下向上固锁斜撑"),
-        ("应力加强", "托脚根部增设渐缩三角加强筋（高 5→16.5 mm），提升抗弯强度"),
-        ("SG90 实配", "按实物尺寸建模（含副齿包络 22.8×12.2×22.5，孔距 27.6 mm）"),
+        ("整体应力", "托脚双爪与斜撑一体成型，内腔按 3.4 mm 等壁加强，免侧夹调节"),
+        ("SG90 实配", "按实物尺寸建模（含耳片 2×Ø2.0 安装孔，孔距 27.6 mm）"),
         ("装配公差", "所有配合面留 ≥0.20~0.45 mm 打印间隙，舵机走线槽与 ±85° 限位"),
-        ("内置穿线", "充电线经 17.6×16 mm 圆角入口 → Ø20/Ø19 通孔 → 联轴侧窗入底壳"),
+        ("双线穿轴", "USB-C 与 SG90 线经联轴器走线槽共走 Ø19 中空轴进斜撑"),
+        ("舵机走线", "SG90 -X 出线口 → 底座左侧缺口 → 舵机上方 → 走线槽 → 斜撑内腔"),
         ("背部 Type-C", "底座背面留深口 Type-C 充电孔 (13.2×8 沉台 + 9.6×4 内孔)"),
     ]
     yy = sy + 108
     for k, v in specs:
         text(draw, (sx + 38, yy), f"• {k}", 21, INK, True)
         text(draw, (sx + 188, yy), v, 19, SECONDARY)
-        yy += 62
+        yy += 58
 
     text(draw, (925, 2295), "建模引擎：Sculta 0.4.7 (Sculta-Pipe)  |  全零件水密校验通过", 21, SECONDARY)
 
@@ -135,11 +141,11 @@ def build_cutaway_views():
 
     paste_card(board, load_crop("cutaway-yz-left.png"), (90, 275, 785, 860))
     text(draw, (106, 1152), "A-A 纵剖视图（X = 0 中心面，Y-Z 剖面）", 28, INK, True)
-    text(draw, (106, 1192), "转盘平齐安装 · 6805 轴承承重 · SG90 直连 · 充电线经斜撑与 Ø19 中空轴穿入底座", 20, SECONDARY)
+    text(draw, (106, 1192), "转盘平齐安装 · 6805 轴承承重 · SG90 直连 · 双线经斜撑与 Ø19 中空轴穿入底座", 20, SECONDARY)
 
     paste_card(board, load_crop("cutaway-xz-front.png"), (925, 275, 785, 860))
-    text(draw, (941, 1152), "B-B 横剖视图（Y = 7 mm 轴心面，X-Z 剖面）", 28, INK, True)
-    text(draw, (941, 1192), "双臂驱动叉架留出 17.5×9 mm 侧向出线窗，线缆避让 SG90 舵机自由进入底壳", 20, SECONDARY)
+    text(draw, (941, 1152), "B-B 横剖视图（Y = 0 mm 轴心面，X-Z 剖面）", 28, INK, True)
+    text(draw, (941, 1192), "联轴器 +X 侧全高走线槽容纳双线，线缆避让 SG90 舵机经中空轴进入底壳", 20, SECONDARY)
 
     paste_card(board, load_crop("cutaway-iso.png"), (90, 1270, 960, 960))
     text(draw, (106, 2248), "C-C 3D 四分之一剖视轴测图（完整展示内部装配与走线路径）", 28, INK, True)
@@ -152,19 +158,21 @@ def build_cutaway_views():
 
     legend = [
         ("#C0C4C8", "银色底壳 / 上盖 / 加强一体斜撑",
-         "配 16.5 mm 托脚加强筋、内部 PCB 柱、", "底部双插槽、顶部卡槽及 2×定位销"),
+         "底部 70×70×48 mm 圆角壳体（4×M3 沉头自攻固定），", "底部双插槽、顶部卡槽及 2×定位销"),
         ("#949EAA", "遥控器式弹扣后盖（免螺钉拆装）",
-         "底部双插舌定位 + 顶部双导梁弹性卡扣，", "拇指下按 1.5 mm 即脱扣旋开，合盖自动咔哒锁止"),
+         "底部双插舌定位 + 顶部双弹性梁卡扣，", "拇指下按 1.4 mm 即脱扣旋开，合盖自动咔哒锁止"),
         ("#55595F", "深灰平齐转盘 & 中空主轴",
-         "Ø126 mm 平齐于 Z=59 mm，底面 4×M3 沉头", "通孔自下而上锁紧斜撑，含 ±85° 限位销"),
+         "Ø52 mm 平齐于 Z=48 mm，底面 4×M3 沉头", "通孔自下而上锁紧斜撑，含 ±85° 限位销"),
         ("#8E9EB2", "6805 标准深沟球轴承（模型内置）",
          "内径 25 mm / 外径 37 mm / 厚度 7 mm，", "上盖座孔 Ø37.4 mm（0.20 mm 装配间隙）"),
         ("#E06B29", "舵机直驱联轴器",
-         "Z=30.35..36.50 mm，避让 SG90 副齿包络并", "留 ≥0.25 mm 径向及轴向打印装配公差"),
+         "Z=29.95..35.30 mm，避让 SG90 副齿包络并", "留 ≥0.25 mm 径向及轴向打印装配公差，含走线槽"),
         ("#1F6BD9", "SG90 标准舵机（按实物校核）",
          "22.8×12.2×22.5 mm 含副齿台，轴距端 5.9 mm，", "螺孔距 27.6 mm，底座留 ≥0.35 mm 间隙与线槽"),
         ("#24ADC9", "USB-C 充电线缆（参考走线）",
-         "手机底口 → 17.6×16 mm 入口 → 斜撑内腔", "→ Ø19 mm 通孔 → 侧窗入底壳内腔"),
+         "手机底口 → 14×11 mm 入口 → 斜撑内腔", "→ Ø19 mm 通孔 → 联轴走线窗入底壳内腔"),
+        ("#F2B81F", "SG90 三芯线（参考走线）",
+         "SG90 -X 出线口 → 底座左侧缺口 → 舵机上方", "→ 走线槽 +Y 侧 → 与 USB-C 并行走中空轴进斜撑"),
     ]
     yy = ly + 122
     for col, title, l1, l2 in legend:
@@ -172,7 +180,7 @@ def build_cutaway_views():
         text(draw, (lx + 80, yy), title, 23, INK, True)
         text(draw, (lx + 80, yy + 36), l1, 19, SECONDARY)
         text(draw, (lx + 80, yy + 64), l2, 19, SECONDARY)
-        yy += 114
+        yy += 100
 
     board.save(OUT / "02-cutaway-views.png")
     board.save(ASSETS_OUT / "02-cutaway-views.png")

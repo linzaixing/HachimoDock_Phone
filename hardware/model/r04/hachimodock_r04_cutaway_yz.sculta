@@ -1,181 +1,364 @@
-# HachimoDock R04 — Sagittal Section A-A (X = 0 Center Plane, Y-Z Section)
+# HachimoDock R04 — A-A 纵剖视（X = 0 中心面，Y-Z 剖面），70x70 底座 / 60° 斜撑
+
+# Modeled in Sculta-Pipe (units: mm, Z-up, turntable rotation center at (0, AXIS_Y))
+# All mating interfaces enforce >= 0.20 mm 3D-printing assembly clearance.
 units("mm")
 
-BASE_W = 150.0
-BASE_D = 154.0
-BASE_R = 22.0
+# --- 全局参量（mm）---
+BASE_W = 70.0
+BASE_D = 70.0
+BASE_R = 18.0
 WALL = 3.4
-FLOOR_T = 3.6
-BASE_H = 49.0
+FLOOR_T = 3.2
+BASE_H = 38.0                   # 底座高度（原 49 → 40 → 38），整机 48 mm
 LID_T = 10.0
-TOTAL_H = BASE_H + LID_T
+TOTAL_H = BASE_H + LID_T  # 48.0 mm，上盖顶面与转盘顶面齐平
 
-AXIS_Y = 7.0
-ROTOR_D = 126.0
+AXIS_Y = 0.0
+ROTOR_D = 52.0
 ROTOR_R = ROTOR_D / 2.0
-ROTOR_POCKET_R = ROTOR_R + 0.8
-ROTOR_DISC_T = 4.5
-POCKET_FLOOR_Z = TOTAL_H - ROTOR_DISC_T - 0.7
+ROTOR_POCKET_R = ROTOR_R + 0.8   # 径向间隙 0.80 mm
+ROTOR_DISC_T = 4.5               # 转盘 Z = 43.5 .. 48.0 mm
+POCKET_FLOOR_Z = TOTAL_H - ROTOR_DISC_T - 0.6  # 42.9 mm（轴向间隙 0.60 mm）
 
+# 6805 轴承：内径 25 / 外径 37 / 高 7 mm（标准件，尺寸不变）
+# 轴承位置直接由总高反推：轴承顶面 = 转盘槽底，取消原来的 9.5 mm 空程
 BRG_ID = 25.0
 BRG_OD = 37.0
 BRG_H = 7.0
 BRG_RAD_CLR = 0.20
 SHAFT_RAD_CLR = 0.20
-BRG_Z1 = 53.0
-BRG_Z0 = BRG_Z1 - BRG_H
-BRG_LIP_Z0 = BRG_Z0 - 1.5
+BRG_Z1 = POCKET_FLOOR_Z          # 42.9 mm
+BRG_Z0 = BRG_Z1 - BRG_H          # 35.9 mm
+BRG_LIP_Z0 = BRG_Z0 - 1.5        # 34.4 mm
 
-CABLE_BORE_R = 9.5
-SHAFT_R = BRG_ID / 2.0 - SHAFT_RAD_CLR
+CABLE_BORE_R = 9.5               # 走线中空轴 Ø19
+SHAFT_R = BRG_ID / 2.0 - SHAFT_RAD_CLR  # 12.30 mm（轴径 Ø24.6）
 
-SERVO_Z0 = 4.0
+# SG90 标准舵机实尺（标准件，尺寸不变）：
+# 机身 22.8 x 12.2 x 22.5 mm；轴心距 -X 端 5.9 mm；耳孔距 27.6 mm；主齿包络 Ø11.8 x 4.0
+SERVO_Z0 = 3.6
 SERVO_LEN = 22.8
 SERVO_WID = 12.2
 SERVO_H = 22.5
-SERVO_XC = 5.50
-SERVO_TAB_Z0 = SERVO_Z0 + 16.0
+SERVO_XC = 5.50                  # -5.9 .. +16.9 mm（轴心正好落在 X = 0）
+SERVO_TAB_Z0 = SERVO_Z0 + 16.0   # 20.0 mm
 SERVO_CLR = 0.45
 
-WEDGE_W = 74.0
-WEDGE_Y0 = -48.0
-WEDGE_Y1 = 56.0
-PLUG_OPEN_W = 17.6
+# --- 60° 手机倾角斜撑（倾角相对水平面，剖面斜率 tan60 = 1.732）---
+TILT = 60.0
+SLOPE = 1.73205081
+WEDGE_W = 46.0
+WEDGE_Y0 = -30.0                 # 斜撑底面最前端
+WEDGE_Y1 = 32.0                  # 竖直背面
+FACE_Y = -26.0                   # 托面基准点（托面即 60° 斜面）
+FACE_Z = TOTAL_H + 0.5
+STAND_H = 62.0                   # 斜撑露出高度（原 93 mm → 2/3）
+WEDGE_TOP = TOTAL_H + STAND_H    # 112.0 mm
+REAR_TOP = TOTAL_H + 50.0        # 竖直背面高度，其上倒角收到顶点
+CAV_TOP = TOTAL_H + 46.0         # 内腔顶
+DOOR_Z0 = TOTAL_H + 4.0          # 电池仓门下沿
+DOOR_H = 40.0                    # 电池仓门高
+DOOR_ZC = DOOR_Z0 + DOOR_H / 2.0
+CAV_BACK = 26.0                  # 内腔后壁前移，后壁加厚到 6 mm（容纳沉台+压边+锁扣槽）
+PLUG_OPEN_W = 14.0
 
+def face_z(y) = FACE_Z + SLOPE * (y - FACE_Y)
+def face_y(z) = FACE_Y + (z - FACE_Z) / SLOPE
 def rbox(w, d, r, z0, z1) = box(w, d, z1 - z0, z0=z0) | bevel(vertical, r, segs=8)
 def pill_y(w, h, y0, y1) = box(w - h, y1 - y0, h, at=(0, (y0 + y1) / 2, 0)) | add(cyl(h / 2, y1 - y0, segs=24, axis=y, at=(-(w - h) / 2, (y0 + y1) / 2, 0))) | add(cyl(h / 2, y1 - y0, segs=24, axis=y, at=((w - h) / 2, (y0 + y1) / 2, 0)))
 
-_cx = BASE_W / 2 - 11.0
-_cy = BASE_D / 2 - 15.0
+# ==============================================================================
+# 01_Base: 70 x 70 圆角底壳 + 同轴 SG90 座（27.6 孔距 + 出线缺口）+ 背部 Type-C
+# ==============================================================================
+_base_outer = rbox(BASE_W, BASE_D, BASE_R, 0, BASE_H) | bevel(bottom_rim, 0.8, segs=3)
+_base_cavity = rbox(BASE_W - 2 * WALL, BASE_D - 2 * WALL, BASE_R - WALL, FLOOR_T, BASE_H + 2)
+
+_cx = BASE_W / 2 - 11.0          # 24.0（四角 M3 立柱，避开 Ø52 转盘让位）
+_cy = BASE_D / 2 - 11.0          # 24.0
 _corners = [(-1, -1), (-1, 1), (1, -1), (1, 1)]
-_pcb_pts = [(-52, -45), (-52, -18), (-24, -45), (-24, -18)]
-_dowel_pts = [(-20.0, -34.0), (20.0, -34.0)]
-_wedge_pts = [(-25.0, -29.0), (-25.0, 36.0), (25.0, -29.0), (25.0, 36.0)]
-_wedge_tie_pts = [(-1.0, -29.0), (-1.0, 36.0), (1.0, -29.0), (1.0, 36.0)]
-_wedge_pcb_pts = [(-15.0, 14.0), (15.0, 14.0), (-15.0, 30.0), (15.0, 30.0)]
-_tc_x = 28.0
+_posts = [cyl(4.4, BASE_H - FLOOR_T + 1.0, segs=24, at=(sx * _cx, sy * _cy, (BASE_H + FLOOR_T - 1.0) / 2)) for (sx, sy) in _corners]
+_post_ribs = [box(7.0, 4.0, BASE_H - 1.5 - (FLOOR_T - 0.5), at=(sx * (_cx + 3.0), sy * _cy, (BASE_H - 1.5 + FLOOR_T - 0.5) / 2)) for (sx, sy) in _corners]
+_post_holes = [cyl(1.38, 12.0, segs=20, at=(sx * _cx, sy * _cy, BASE_H - 5.0)) for (sx, sy) in _corners]
+_foot_pads = [cyl(5.0, 1.6, segs=24, at=(sx * 22.0, sy * 22.0, 0.0)) for (sx, sy) in _corners]
+
+# SG90 安装座：孔距 27.6 mm（X = -8.3 / +19.3），-X 侧立柱（出线端）开走线缺口
+# 立柱顶面与舵机耳底面齐平（SERVO_TAB_Z0），螺钉锁紧时不会压弯舵机耳
+_servo_ped_top = SERVO_TAB_Z0
+_servo_ped_bot = FLOOR_T - 0.05
+_servo_ped_h = _servo_ped_top - _servo_ped_bot
+_servo_ped_zc = (_servo_ped_top + _servo_ped_bot) / 2
+_servo_pedestal_l = box(8.0, 14.0, _servo_ped_h, at=(-10.3, AXIS_Y, _servo_ped_zc))
+_servo_pedestal_r = box(8.0, 14.0, _servo_ped_h, at=(21.3, AXIS_Y, _servo_ped_zc))
+_servo_wire_notch = box(10.0, 6.2, 8.0, at=(-10.3, AXIS_Y, FLOOR_T + 3.8))
+_servo_pad = box(SERVO_LEN + 2.0, SERVO_WID + 4.0, 0.8, at=(SERVO_XC, AXIS_Y, FLOOR_T + 0.2))
+_servo_side_rails = [box(SERVO_LEN, 2.4, 14.0, at=(SERVO_XC, AXIS_Y + sy * (SERVO_WID / 2 + 0.35 + 1.2), FLOOR_T + 7.0)) for sy in [-1, 1]]
+_servo_screw_holes = [cyl(0.90, 10.0, segs=16, at=(sx, AXIS_Y, SERVO_TAB_Z0 - 4.0)) for sx in [-8.3, 19.3]]
+_servo_body_cut = box(SERVO_LEN + 2 * SERVO_CLR, SERVO_WID + 0.70, SERVO_H + 2.0,
+                      at=(SERVO_XC, AXIS_Y, SERVO_Z0 + (SERVO_H + 2.0) / 2))
+
+# 主板支撑柱（舵机后方 48 x 18 mm 板域）
+_pcb_pts = [(-16, 16), (-16, 26), (16, 16), (16, 26)]
+_pcb_posts = [cyl(3.2, 6.5, segs=18, at=(x, y, FLOOR_T + 3.1)) for (x, y) in _pcb_pts]
+_pcb_holes = [cyl(0.90, 5.0, segs=16, at=(x, y, FLOOR_T + 4.5)) for (x, y) in _pcb_pts]
+_tie_bridge = box(10.0, 4.0, 5.0, at=(-25.0, 10.0, FLOOR_T + 2.4)) | cut(box(12.0, 2.0, 2.5, at=(-25.0, 10.0, FLOOR_T + 1.8)))
+
+_tc_x = 0.0
 _tc_z = 14.5
+_tc_inner_cut = pill_y(9.6, 4.0, BASE_D / 2 - WALL - 2.0, BASE_D / 2 + 2.0) | move(_tc_x, 0, _tc_z)
+_tc_outer_recess = pill_y(13.2, 8.0, BASE_D / 2 - 2.2, BASE_D / 2 + 2.0) | move(_tc_x, 0, _tc_z)
+_tc_pcb_bosses = [cyl(3.0, 9.0, segs=18, at=(_tc_x + dx, BASE_D / 2 - WALL - 5.5, FLOOR_T + 4.4)) for dx in [-8.0, 8.0]]
+_tc_pcb_holes = [cyl(0.90, 7.0, segs=16, at=(_tc_x + dx, BASE_D / 2 - WALL - 5.5, FLOOR_T + 6.0)) for dx in [-8.0, 8.0]]
 
-_base_raw = rbox(BASE_W, BASE_D, BASE_R, 0, BASE_H) | bevel(bottom_rim, 0.8, segs=3)
-  | cut(rbox(BASE_W - 2 * WALL, BASE_D - 2 * WALL, BASE_R - WALL, FLOOR_T, BASE_H + 2))
-  | cut([cyl(6.0, 1.6, segs=24, at=(sx * 54.0, sy * 56.0, 0.0)) for (sx, sy) in _corners])
-  | add([cyl(5.1, BASE_H - FLOOR_T + 0.1, segs=24, at=(sx * _cx, sy * _cy, (BASE_H + FLOOR_T - 0.1) / 2)) for (sx, sy) in _corners])
-  | add([box(7.5, 4.0, BASE_H - FLOOR_T - 1.5, at=(sx * (_cx + 3.5), sy * _cy, (BASE_H + FLOOR_T - 1.5) / 2)) for (sx, sy) in _corners])
-  | add(box(8.0, 14.0, SERVO_TAB_Z0 - FLOOR_T - 0.1, at=(-10.3, AXIS_Y, (SERVO_TAB_Z0 + FLOOR_T - 0.2) / 2)))
-  | add(box(8.0, 14.0, SERVO_TAB_Z0 - FLOOR_T - 0.1, at=(21.3, AXIS_Y, (SERVO_TAB_Z0 + FLOOR_T - 0.2) / 2)))
-  | add(box(SERVO_LEN + 2.0, SERVO_WID + 4.0, 0.8, at=(SERVO_XC, AXIS_Y, FLOOR_T + 0.2)))
-  | add([box(SERVO_LEN, 2.4, 14.0, at=(SERVO_XC, AXIS_Y + sy * (SERVO_WID / 2 + 0.35 + 1.2), FLOOR_T + 7.0)) for sy in [-1, 1]])
-  | add([cyl(3.2, 6.5, segs=18, at=(x, y, FLOOR_T + 3.1)) for (x, y) in _pcb_pts])
-  | add(box(10.0, 4.0, 5.0, at=(-34.0, 7.0, FLOOR_T + 2.4)) | cut(box(12.0, 2.0, 2.5, at=(-34.0, 7.0, FLOOR_T + 1.8))))
-  | add([cyl(3.0, 9.0, segs=18, at=(_tc_x + dx, BASE_D / 2 - WALL - 5.5, FLOOR_T + 4.4)) for dx in [-8.0, 8.0]])
-  | cut(box(10.0, 6.2, 8.0, at=(21.3, AXIS_Y, FLOOR_T + 3.8)))
-  | cut([cyl(1.38, 12.0, segs=20, at=(sx * _cx, sy * _cy, BASE_H - 5.0)) for (sx, sy) in _corners])
-  | cut(box(SERVO_LEN + 2 * SERVO_CLR, SERVO_WID + 0.70, SERVO_H + 2.0, at=(SERVO_XC, AXIS_Y, SERVO_Z0 + (SERVO_H + 2.0) / 2)))
-  | cut([cyl(1.05, 10.0, segs=16, at=(sx, AXIS_Y, SERVO_TAB_Z0 - 4.0)) for sx in [-8.3, 19.3]])
-  | cut([cyl(1.05, 5.0, segs=16, at=(x, y, FLOOR_T + 4.5)) for (x, y) in _pcb_pts])
-  | cut(pill_y(9.6, 4.0, BASE_D / 2 - WALL - 2.0, BASE_D / 2 + 2.0) | move(_tc_x, 0, _tc_z))
-  | cut(pill_y(13.2, 8.0, BASE_D / 2 - 2.2, BASE_D / 2 + 2.0) | move(_tc_x, 0, _tc_z))
-  | cut([cyl(1.05, 7.0, segs=16, at=(_tc_x + dx, BASE_D / 2 - WALL - 5.5, FLOOR_T + 6.0)) for dx in [-8.0, 8.0]])
-
-base = _base_raw | bisect(normal=(-1, 0, 0), offset=0.0)
+base = _base_outer
+  | cut(_base_cavity)
+  | cut(_foot_pads)
+  | add(_posts)
+  | add(_post_ribs)
+  | add(_servo_pedestal_l)
+  | add(_servo_pedestal_r)
+  | add(_servo_pad)
+  | add(_servo_side_rails)
+  | add(_pcb_posts)
+  | add(_tie_bridge)
+  | add(_tc_pcb_bosses)
+  | cut(_servo_wire_notch)
+  | cut(_post_holes)
+  | cut(_servo_body_cut)
+  | cut(_servo_screw_holes)
+  | cut(_pcb_holes)
+  | cut(_tc_inner_cut)
+  | cut(_tc_outer_recess)
+  | cut(_tc_pcb_holes)
   | mat("silver_body", color=(0.75, 0.76, 0.78), metallic=0.78, roughness=0.32)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
+# ==============================================================================
+# 02_Base_Lid: 平齐转台面 + 6805 轴承座 + 定位唇 + ±85° 限位弧槽
+# ==============================================================================
+_lid_plate = rbox(BASE_W, BASE_D, BASE_R, BASE_H, TOTAL_H) | bevel(top_rim, 0.8, segs=3)
 _lid_align_tabs = [
-  box(44.0, 2.2, 2.0, at=(0, BASE_D / 2 - WALL - 0.25 - 1.1, BASE_H - 0.5)),
-  box(44.0, 2.2, 2.0, at=(0, -(BASE_D / 2 - WALL - 0.25 - 1.1), BASE_H - 0.5)),
-  box(2.2, 44.0, 2.0, at=(BASE_W / 2 - WALL - 0.25 - 1.1, 0, BASE_H - 0.5)),
-  box(2.2, 44.0, 2.0, at=(-(BASE_W / 2 - WALL - 0.25 - 1.1), 0, BASE_H - 0.5))
+  box(30.0, 2.2, 2.0, at=(0, BASE_D / 2 - WALL - 0.25 - 1.1, BASE_H - 0.5)),
+  box(30.0, 2.2, 2.0, at=(0, -(BASE_D / 2 - WALL - 0.25 - 1.1), BASE_H - 0.5)),
+  box(2.2, 30.0, 2.0, at=(BASE_W / 2 - WALL - 0.25 - 1.1, 0, BASE_H - 0.5)),
+  box(2.2, 30.0, 2.0, at=(-(BASE_W / 2 - WALL - 0.25 - 1.1), 0, BASE_H - 0.5))
 ]
-_stop_arc_groove = pipe(51.0, 45.0, 2.2, segs=64) | move(0, AXIS_Y, POCKET_FLOOR_Z - 0.8) | cut(box(110.0, 60.0, 4.0, at=(0, AXIS_Y + 30.0, POCKET_FLOOR_Z - 0.8)))
+_brg_boss = cyl(23.0, BASE_H - BRG_LIP_Z0 + 1.0, segs=64, at=(0, AXIS_Y, (BASE_H + BRG_LIP_Z0 + 1.0) / 2))
 
-_lid_raw = rbox(BASE_W, BASE_D, BASE_R, BASE_H, TOTAL_H) | bevel(top_rim, 0.8, segs=3)
+_turntable_pocket = cyl(ROTOR_POCKET_R, TOTAL_H - POCKET_FLOOR_Z + 2.0, segs=96,
+                        at=(0, AXIS_Y, (TOTAL_H + POCKET_FLOOR_Z + 2.0) / 2))
+_brg_seat_cut = cyl(BRG_OD / 2.0 + BRG_RAD_CLR, POCKET_FLOOR_Z - BRG_Z0 + 1.5, segs=64,
+                    at=(0, AXIS_Y, (POCKET_FLOOR_Z + BRG_Z0 + 1.5) / 2))
+_brg_lip_cut = cyl(15.75, 4.0, segs=64, at=(0, AXIS_Y, BRG_LIP_Z0 + 1.0))
+
+# 限位弧槽（r 19.6..24.4，保留前半弧，配转盘上 Ø4 限位销）
+_stop_arc_groove = pipe(24.4, 19.6, 2.2, segs=64) | move(0, AXIS_Y, POCKET_FLOOR_Z - 0.8)
+  | cut(box(60.0, 30.0, 4.0, at=(0, AXIS_Y + 15.0, POCKET_FLOOR_Z - 0.8)))
+
+_lid_screw_through = [cyl(1.70, LID_T + 2.0, segs=20, at=(sx * _cx, sy * _cy, BASE_H + LID_T / 2)) for (sx, sy) in _corners]
+_lid_screw_csink = [cyl(3.20, 3.6, segs=24, at=(sx * _cx, sy * _cy, TOTAL_H - 1.4)) for (sx, sy) in _corners]
+
+base_lid = _lid_plate
   | add(_lid_align_tabs)
-  | add(cyl(23.0, BASE_H - BRG_LIP_Z0 + 1.0, segs=64, at=(0, AXIS_Y, (BASE_H + BRG_LIP_Z0 + 1.0) / 2)))
-  | cut(cyl(ROTOR_POCKET_R, TOTAL_H - POCKET_FLOOR_Z + 2.0, segs=96, at=(0, AXIS_Y, (TOTAL_H + POCKET_FLOOR_Z + 2.0) / 2)))
-  | cut(cyl(BRG_OD / 2.0 + BRG_RAD_CLR, POCKET_FLOOR_Z - BRG_Z0 + 1.5, segs=64, at=(0, AXIS_Y, (POCKET_FLOOR_Z + BRG_Z0 + 1.5) / 2)))
-  | cut(cyl(15.75, 4.0, segs=64, at=(0, AXIS_Y, BRG_LIP_Z0 + 1.0)))
+  | add(_brg_boss)
+  | cut(_turntable_pocket)
+  | cut(_brg_seat_cut)
+  | cut(_brg_lip_cut)
   | cut(_stop_arc_groove)
-  | cut([cyl(1.70, LID_T + 2.0, segs=20, at=(sx * _cx, sy * _cy, BASE_H + LID_T / 2)) for (sx, sy) in _corners])
-  | cut([cyl(3.20, 3.2, segs=24, at=(sx * _cx, sy * _cy, TOTAL_H - 1.2)) for (sx, sy) in _corners])
+  | cut(_lid_screw_through)
+  | cut(_lid_screw_csink)
+  | mat("silver_body", color=(0.75, 0.76, 0.78), metallic=0.78, roughness=0.32)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
-base_lid = _lid_raw | bisect(normal=(-1, 0, 0), offset=0.0)
-  | mat("silver_lid", color=(0.66, 0.68, 0.72), metallic=0.72, roughness=0.35)
+# ==============================================================================
+# 03_Rotor: Ø52 平齐转盘 + 6805 轴颈 + 双爪拨叉 + 底面 M3 沉头通孔
+# ==============================================================================
+_rotor_z0 = TOTAL_H - ROTOR_DISC_T  # 43.5 mm，顶面正好齐平 48.0 mm
+_rotor_disc = cyl(ROTOR_R, ROTOR_DISC_T, segs=96, at=(0, AXIS_Y, _rotor_z0 + ROTOR_DISC_T / 2))
+_rotor_collar = cyl(14.25, _rotor_z0 - BRG_Z1 + 0.4, segs=64, at=(0, AXIS_Y, (BRG_Z1 + _rotor_z0 + 0.4) / 2))
+_rotor_journal = cyl(SHAFT_R, _rotor_z0 - BRG_Z0 + 0.4, segs=64, at=(0, AXIS_Y, (BRG_Z0 - 0.4 + _rotor_z0) / 2))
+_rotor_stop_pin = cyl(2.0, 3.4, segs=20, at=(0, AXIS_Y - 22.0, 43.4))
 
-_rotor_z0 = TOTAL_H - ROTOR_DISC_T
-_rotor_raw = cyl(ROTOR_R, ROTOR_DISC_T, segs=96, at=(0, AXIS_Y, _rotor_z0 + ROTOR_DISC_T / 2))
-  | add(cyl(14.25, _rotor_z0 - BRG_Z1 + 0.4, segs=64, at=(0, AXIS_Y, (BRG_Z1 + _rotor_z0 + 0.4) / 2)))
-  | add(cyl(SHAFT_R, BRG_Z1 - BRG_LIP_Z0 + 0.4, segs=64, at=(0, AXIS_Y, (BRG_LIP_Z0 + BRG_Z1 + 0.4) / 2)))
-  | add(cyl(2.4, 2.3, segs=20, at=(0, AXIS_Y - 48.0, POCKET_FLOOR_Z - 0.5 + 1.15)))
-  | add(pipe(SHAFT_R, CABLE_BORE_R, 11.5, segs=48) | move(0, AXIS_Y, 33.30 + 5.75) | cut(box(30.0, 18.0, 13.0, at=(0, AXIS_Y, 39.05))))
-  | cut(cyl(CABLE_BORE_R, TOTAL_H - BRG_LIP_Z0 + 2.0, segs=48, at=(0, AXIS_Y, (TOTAL_H + BRG_LIP_Z0) / 2)))
-  | cut([cyl(3.00, 3.0, segs=24, at=(x, y, TOTAL_H - 1.1)) for (x, y) in _dowel_pts])
-  | cut([cyl(1.70, ROTOR_DISC_T + 2.0, segs=24, at=(x, y, _rotor_z0 + ROTOR_DISC_T / 2)) for (x, y) in _wedge_pts])
-  | cut([cone(3.30, 1.70, 1.9, segs=24, at=(x, y, _rotor_z0 + 0.85)) for (x, y) in _wedge_pts])
+# 双爪直驱拨叉：自联轴器槽底 +0.2 起，止于轴承底面 -0.2（行程压缩到最短）
+_stem_z0 = SERVO_Z0 + 28.7       # 32.3 mm
+_prong_h = BRG_Z0 - 0.2 - _stem_z0
+_prong_ring = pipe(SHAFT_R, CABLE_BORE_R, _prong_h, segs=48) | move(0, AXIS_Y, _stem_z0 + _prong_h / 2)
+_prong_win_x = box(30.0, 18.0, _prong_h + 0.2, at=(0, AXIS_Y, _stem_z0 + _prong_h / 2))
+_yoke_prongs = _prong_ring | cut(_prong_win_x)
 
-rotor = _rotor_raw | bisect(normal=(-1, 0, 0), offset=0.0)
+_rotor_bore = cyl(CABLE_BORE_R, TOTAL_H - BRG_LIP_Z0 + 2.0, segs=48, at=(0, AXIS_Y, (TOTAL_H + BRG_LIP_Z0) / 2))
+
+_dowel_pts = [(-7.0, -18.0), (7.0, -18.0)]
+_rotor_dowel_pockets = [cyl(3.00, 3.0, segs=24, at=(x, y, TOTAL_H - 1.1)) for (x, y) in _dowel_pts]
+_wedge_pts = [(-15.0, -14.0), (-15.0, 6.0), (15.0, -14.0), (15.0, 6.0)]
+_rotor_m3_through = [cyl(1.70, ROTOR_DISC_T + 2.0, segs=24, at=(x, y, _rotor_z0 + ROTOR_DISC_T / 2)) for (x, y) in _wedge_pts]
+_rotor_m3_csink = [cone(3.30, 1.70, 1.9, segs=24, at=(x, y, _rotor_z0 + 0.85)) for (x, y) in _wedge_pts]
+
+rotor = _rotor_disc
+  | add(_rotor_collar)
+  | add(_rotor_journal)
+  | add(_rotor_stop_pin)
+  | add(_yoke_prongs)
+  | cut(_rotor_bore)
+  | cut(_rotor_dowel_pockets)
+  | cut(_rotor_m3_through)
+  | cut(_rotor_m3_csink)
   | mat("graphite_rotor", color=(0.33, 0.35, 0.37), metallic=0.65, roughness=0.38)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
-_coupler_raw = cyl(13.80, 6.15, segs=48, at=(0, AXIS_Y, 33.425))
-  | cut(pipe(12.55, 9.20, 3.80, segs=48) | move(0, AXIS_Y, 34.90) | cut(box(30.0, 17.40, 4.60, at=(0, AXIS_Y, 34.90))))
-  | cut(box(5.40, 20.60, 2.60, at=(0, AXIS_Y, 31.30)))
-  | cut(cyl(6.25, 1.00, segs=32, at=(0, AXIS_Y, 30.30)))
-  | cut(cyl(2.65, 3.80, segs=24, at=(0, AXIS_Y, 31.90)))
-  | cut(cyl(1.30, 8.00, segs=20, at=(0, AXIS_Y, 33.425)))
-  | cut(cyl(2.30, 1.60, segs=20, at=(0, AXIS_Y, 35.90)))
+# ==============================================================================
+# 05_Servo_Coupler: Z = 29.95 .. 35.30 mm（顶面只比副齿高 2.2 mm，取消多余空程）
+# ==============================================================================
+_cpl_z0 = SERVO_Z0 + 26.35       # 29.95 mm，刚好让开 SG90 主齿台（顶面 30.10）
+_cpl_z1 = TOTAL_H - 12.7         # 35.30 mm = 轴承底面 - 0.6（与转盘轴颈留 0.2 装配间隙）
+_coupler_disc = cyl(13.80, _cpl_z1 - _cpl_z0, segs=48, at=(0, AXIS_Y, (_cpl_z0 + _cpl_z1) / 2))
+_coupler_slot_y = pipe(12.55, 9.20, 3.80, segs=48) | move(0, AXIS_Y, SERVO_Z0 + 30.40) | cut(box(30.0, 17.40, 4.60, at=(0, AXIS_Y, SERVO_Z0 + 30.40)))
+_horn_pocket = box(5.40, 20.60, 2.60, at=(0, AXIS_Y, SERVO_Z0 + 27.40))
+_boss_relief = cyl(6.25, 1.00, segs=32, at=(0, AXIS_Y, SERVO_Z0 + 26.70))
+_spline_relief = cyl(2.65, 3.80, segs=24, at=(0, AXIS_Y, SERVO_Z0 + 28.00))
+_m2_center = cyl(1.30, 8.00, segs=20, at=(0, AXIS_Y, (_cpl_z0 + _cpl_z1) / 2))
+_m2_head_recess = cyl(2.30, 1.60, segs=20, at=(0, AXIS_Y, _cpl_z1 - 0.80))
+# 走线侧窗：+X 侧贯通全高的矩形槽（X 4.2..15, Y ±6.0），内壁距舵机臂槽 1.5 mm：
+# - 中/下段走 USB-C 线（中心线 y=0，包络 Ø3.6）
+# - +Y 侧走 SG90 三芯线（包络 Ø2.8，y≈+3.5），两线不干涉
+_cable_slot = box(10.8, 12.0, 12.0, at=(9.6, AXIS_Y, 34.0))
 
-servo_coupler = _coupler_raw | bisect(normal=(-1, 0, 0), offset=0.0)
+servo_coupler = _coupler_disc
+  | cut(_coupler_slot_y)
+  | cut(_horn_pocket)
+  | cut(_boss_relief)
+  | cut(_spline_relief)
+  | cut(_m2_center)
+  | cut(_m2_head_recess)
+  | cut(_cable_slot)
   | mat("coupler_orange", color=(0.88, 0.42, 0.16), metallic=0.2, roughness=0.45)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
-_wedge_outer_2d = [(-55.0, TOTAL_H - 6.0), (56.0, TOTAL_H - 6.0), (56.0, 130.0), (48.0, 156.0)]
-_wedge_outer_raw = extrude2d(_wedge_outer_2d, -WEDGE_W / 2.0, WEDGE_W / 2.0) | rot(90, 0, 0) | rot(0, 0, 90) | bevel(all, 2.0, segs=3) | bisect(normal=(0, 0, -1), offset=-TOTAL_H)
-_wedge_inner_2d = [(-38.0, TOTAL_H + 3.4), (WEDGE_Y1 - 5.6, TOTAL_H + 3.4), (WEDGE_Y1 - 5.6, 129.5), (46.8, 156.0 - WALL * 1.414 - 0.5), (-38.0, TOTAL_H + 11.0 - WALL * 1.414)]
+# ==============================================================================
+# 04_Wedge_60deg: 60° 一体化斜撑 + 托脚 + 底部卡槽 / 顶部按压弹扣后盖仓
+# ==============================================================================
+# 外廓剖面（Y-Z 平面，斜率 tan60）：底面低于转盘面 6 mm（后由 bisect 切到 TOTAL_H 贴合）
+_wedge_outer_2d = [(WEDGE_Y0, TOTAL_H - 6.0), (WEDGE_Y1, TOTAL_H - 6.0), (WEDGE_Y1, REAR_TOP), (face_y(WEDGE_TOP), WEDGE_TOP)]
+_wedge_outer_raw = extrude2d(_wedge_outer_2d, -WEDGE_W / 2.0, WEDGE_W / 2.0)
+  | rot(90, 0, 0)
+  | rot(0, 0, 90)
+  | bevel(all, 1.8, segs=3)
+  | bisect(normal=(0, 0, -1), offset=-TOTAL_H)
+
+# 内腔：托面后侧保留 3.4 mm 蒙皮，底部/侧面 WALL，后壁加厚到 6 mm（CAV_BACK=26）以形成门框与锁槽
+_wedge_inner_2d = [(-20.4, TOTAL_H + 3.4), (CAV_BACK, TOTAL_H + 3.4), (CAV_BACK, CAV_TOP)]
 _wedge_inner = extrude2d(_wedge_inner_2d, -(WEDGE_W / 2.0 - WALL), WEDGE_W / 2.0 - WALL) | rot(90, 0, 0) | rot(0, 0, 90)
-_rear_pocket_cut = box(61.2, 58.2, 8.0) | bevel(vertical, 3.0, segs=6) | rot(90, 0, 0) | move(0, WEDGE_Y1 - 3.2 + 4.0, 94.0)
-_rear_window_cut = box(48.0, 48.0, 14.0) | bevel(vertical, 2.5, segs=6) | rot(90, 0, 0) | move(0, WEDGE_Y1 - 4.0, 94.0)
-_bottom_hinge_slots = [box(10.8, 2.0, 3.4, at=(sx * 16.0, WEDGE_Y1 - 2.3, 63.6)) for sx in [-1, 1]]
-_top_latch_pocket = box(13.0, 2.2, 3.2, at=(0, WEDGE_Y1 - 3.50, 123.6))
-_port_cut = (box(PLUG_OPEN_W, 20.0, 16.0, at=(0, 3.0, 10.5)) | bevel(all, 3.0, segs=4)) | rot(-45, 0, 0) | move(0, WEDGE_Y0, TOTAL_H + 1.0)
-_toe_gusset_2d = [(2.2, 1.5), (-19.5, 12.0), (-22.8, 12.0), (-24.0, 13.5), (-24.0, 23.5), (-23.0, 24.5), (-19.5, 24.5), (-19.5, 18.0), (2.2, 18.0)]
-_toe_right = (extrude2d(_toe_gusset_2d, 9.2, 36.2) | rot(90, 0, 0) | rot(0, 0, 90) | bevel(all, 0.6, segs=2)) | rot(-45, 0, 0) | move(0, WEDGE_Y0, TOTAL_H + 1.0)
-_toe_left = (extrude2d(_toe_gusset_2d, -36.2, -9.2) | rot(90, 0, 0) | rot(0, 0, 90) | bevel(all, 0.6, segs=2)) | rot(-45, 0, 0) | move(0, WEDGE_Y0, TOTAL_H + 1.0)
 
-_wedge_raw = _wedge_outer_raw
+# 背部电池仓口（遥控器式后盖）：
+# - 沉台 41 x 40 mm（深 3.4，台底 Y=28.6），四周留 1.5 mm 压边
+# - 内窗 38 x 37 mm（通入内腔）
+# - 底部双插舌槽 X = ±12（10.6 x 1.7 x 3.6 mm，槽后壁 1.1 mm）
+# - 顶部弹扣槽 X = 0（13.0 x 1.6 x 2.4 mm，槽外壁 1.0 mm）
+_rear_recess_cut = box(41.0, DOOR_H, 3.4) | rot(90, 0, 0) | move(0, WEDGE_Y1 - 1.7, DOOR_ZC)
+_rear_window_cut = box(38.0, DOOR_H - 3.0, 8.0) | bevel(vertical, 2.5, segs=6) | rot(90, 0, 0) | move(0, WEDGE_Y1 - 3.0, DOOR_ZC)
+_bottom_hinge_slots = [box(10.6, 1.7, 3.6, at=(sx * 12.0, 30.05, DOOR_Z0 - 0.8)) for sx in [-1, 1]]
+_top_latch_pocket = box(13.0, 1.6, 2.4, at=(0, 30.2, 92.8))
+
+_wedge_bosses = [cyl(4.4, 9.0, segs=24, at=(x, y, TOTAL_H + 4.5)) for (x, y) in _wedge_pts]
+_wedge_screw_pilots = [cyl(1.35, 8.5, segs=20, at=(x, y, TOTAL_H + 4.1)) for (x, y) in _wedge_pts]
+_wedge_dowel_pins = [cyl(2.75, 2.6, segs=24, at=(x, y, TOTAL_H - 0.9)) for (x, y) in _dowel_pts]
+
+_wedge_pcb_pts = [(-10.0, -8.0), (10.0, -8.0), (-10.0, 12.0), (10.0, 12.0)]
+_wedge_pcb_posts = [cyl(2.8, 4.5, segs=18, at=(x, y, TOTAL_H + 5.2)) for (x, y) in _wedge_pcb_pts]
+_wedge_pcb_holes = [cyl(0.90, 4.0, segs=16, at=(x, y, TOTAL_H + 6.0)) for (x, y) in _wedge_pcb_pts]
+
+_wedge_bottom_bore = cyl(9.5, 10.0, segs=48, at=(0, AXIS_Y, TOTAL_H + 1.5))
+# 底面让位：仅 r<26.3 与转盘贴合，外周抬高 0.5 mm 避免旋转时蹭到上盖顶面
+_bottom_relief = pipe(45.0, 26.3, 1.0, segs=96) | move(0, AXIS_Y, TOTAL_H)
+
+# 托面局部坐标系：原点在托面上的手机底边接触点，绕 X 轴 -30°（相对水平 60°）
+# 局部 (y', z') -> 世界：y = -24 + 0.866 y' + 0.5 z'，z = 62.964 + 0.866 z' - 0.5 y'
+_face_oy = -24.0
+_face_oz = FACE_Z + SLOPE * (_face_oy - FACE_Y)  # 62.964
+
+_port_cut = (box(PLUG_OPEN_W, 20.0, 11.0, at=(0, 3.0, 8.5)) | bevel(all, 2.5, segs=4))
+  | rot(-30, 0, 0) | move(0, _face_oy, _face_oz)
+
+_back_rails = [
+  (box(7.0, 1.8, 40.0, at=(sx * 17.0, -0.3, 40.0)) | bevel(all, 0.5, segs=2))
+  | rot(-30, 0, 0) | move(0, _face_oy, _face_oz)
+  for sx in [-1, 1]
+]
+
+# 托脚（左右双爪各 9.6 mm 宽，中间 14 mm 走线槽）
+_toe_2d = [(3.0, 1.2), (-10.0, 8.0), (-14.0, 10.0), (-16.0, 12.0), (-16.0, 20.0), (-15.0, 21.0), (-12.5, 21.0), (-12.5, 14.5), (3.0, 14.5)]
+_toe_right = (extrude2d(_toe_2d, 7.4, 17.0) | rot(90, 0, 0) | rot(0, 0, 90) | bevel(all, 0.6, segs=2))
+  | rot(-30, 0, 0) | move(0, _face_oy, _face_oz)
+_toe_left = (extrude2d(_toe_2d, -17.0, -7.4) | rot(90, 0, 0) | rot(0, 0, 90) | bevel(all, 0.6, segs=2))
+  | rot(-30, 0, 0) | move(0, _face_oy, _face_oz)
+
+wedge_60deg = _wedge_outer_raw
   | cut(_wedge_inner)
+  | cut(_bottom_relief)
   | cut(_port_cut)
-  | cut(_rear_pocket_cut)
+  | cut(_rear_recess_cut)
   | cut(_rear_window_cut)
   | cut(_bottom_hinge_slots)
   | cut(_top_latch_pocket)
-  | add([cyl(4.4, 9.0, segs=24, at=(x, y, TOTAL_H + 4.5)) for (x, y) in _wedge_pts])
-  | add([box(12.0, 4.0, 8.8, at=(sx * 31.0, y, TOTAL_H + 4.4)) for (sx, y) in _wedge_tie_pts])
-  | add([cyl(2.8, 4.5, segs=18, at=(x, y, TOTAL_H + 5.2)) for (x, y) in _wedge_pcb_pts])
-  | add([cyl(2.75, 2.6, segs=24, at=(x, y, TOTAL_H - 0.9)) for (x, y) in _dowel_pts])
-  | add([(box(7.0, 1.8, 90.0, at=(sx * 23.0, -0.3, 67.0)) | bevel(all, 0.5, segs=2)) | rot(-45, 0, 0) | move(0, WEDGE_Y0, TOTAL_H + 1.0) for sx in [-1, 1]])
+  | add(_wedge_bosses)
+  | add(_wedge_pcb_posts)
+  | add(_wedge_dowel_pins)
+  | add(_back_rails)
   | add(_toe_right)
   | add(_toe_left)
-  | cut([cyl(1.35, 8.5, segs=20, at=(x, y, TOTAL_H + 4.1)) for (x, y) in _wedge_pts])
-  | cut([cyl(1.00, 4.0, segs=16, at=(x, y, TOTAL_H + 6.0)) for (x, y) in _wedge_pcb_pts])
-  | cut(cyl(10.0, 10.0, segs=48, at=(0, AXIS_Y, TOTAL_H + 1.5)))
-
-wedge_45deg = _wedge_raw | bisect(normal=(-1, 0, 0), offset=0.0)
+  | cut(_wedge_screw_pilots)
+  | cut(_wedge_pcb_holes)
+  | cut(_wedge_bottom_bore)
   | mat("silver_body", color=(0.75, 0.76, 0.78), metallic=0.78, roughness=0.32)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
-_cover_raw = (box(60.6, 57.6, 3.0) | bevel(vertical, 3.0, segs=6) | rot(90, 0, 0) | move(0, WEDGE_Y1 - 1.5, 94.0))
-  | cut(box(50.0, 5.0, 9.2, at=(0, WEDGE_Y1 - 1.5, 118.2)))
-  | add(box(14.0, 3.0, 8.2, at=(0, WEDGE_Y1 - 1.5, 118.7)))
-  | add(box(18.5, 2.0, 1.0, at=(-16.0, WEDGE_Y1 - 1.6, 117.0)))
-  | add(box(18.5, 2.0, 1.0, at=(16.0, WEDGE_Y1 - 1.6, 117.0)))
-  | add(box(12.0, 1.4, 2.2, at=(0, WEDGE_Y1 - 3.5, 123.45)))
-  | add([box(10.0, 1.3, 3.2, at=(sx * 16.0, WEDGE_Y1 - 2.35, 63.9)) for sx in [-1, 1]])
-  | cut([box(11.0, 0.8, 1.0, at=(0, WEDGE_Y1 - 0.1, z)) for z in [116.5, 118.5, 120.5]])
-wedge_rear_cover = _cover_raw | bisect(normal=(-1, 0, 0), offset=0.0)
+# ==============================================================================
+# 06_Wedge_Rear_Cover: 底部双插舌 + 顶部导梁按压弹扣电池仓盖
+# ==============================================================================
+# 盖板 40.6 x 39.6 x 3.2 嵌于 41 x 40 x 3.4 沉台：周边单边间隙 0.2，背面距台底 0.2，外表面齐平 Y=32。
+# 顶部中央为活动弹扣舌：两侧开窗，仅靠两根 10.4 x 0.8 x 2.0 水平弹性梁与盖板相连；
+# 下按 1.4 mm 时弹扣（Z 89.8..93.2）退出锁槽（Z 92..94），即可掀开后盖。
+_cov_y = WEDGE_Y1 - 1.6          # 30.4：板厚中心，外表面 Y=32，背面 Y=28.8
+_plate_top = DOOR_Z0 + DOOR_H - 0.2  # 91.8
+_cover_raw_plate = box(40.6, DOOR_H - 0.4, 3.2) | bevel(all, 0.4, segs=2) | rot(90, 0, 0) | move(0, _cov_y, DOOR_ZC)
+# 两侧弹性开窗（X ±16，Z 81.8..90.2）+ 顶部中央让位槽（X ±6.5，Z 90.0..92.2）
+_flex_window = box(32.0, 6.0, 8.4, at=(0, _cov_y, 86.0))
+_top_notch = box(13.0, 6.0, 2.2, at=(0, _cov_y, 91.1))
+# 弹性舌（与板同厚，X ±6，Z 83.6..91.8，底部下压行程 1.8 mm）
+_flex_center_block = box(12.0, 3.2, 8.2, at=(0, _cov_y, 87.7))
+# 两根水平弹性梁（连接弹性舌与两侧板体，嵌入 0.2 mm 保证融合）
+_flex_left_beam = box(10.4, 2.0, 0.8, at=(-11.0, _cov_y, 86.6))
+_flex_right_beam = box(10.4, 2.0, 0.8, at=(11.0, _cov_y, 86.6))
+# 顶部弹扣（12.0 x 1.2 x 3.4，Z 89.8..93.2；锁入锁槽后外壁 1.0 mm 承力）
+_top_snap_barb = box(12.0, 1.2, 3.4, at=(0, 30.2, 91.5))
+# 弹性舌外表面 3 道拇指防滑槽（深 0.6）
+_thumb_grooves = [box(10.0, 0.6, 0.9, at=(0, 31.7, z)) for z in [88.6, 89.7, 90.8]]
+# 2 个底部铰接插舌（10.0 x 1.3 x 3.0 mm，插入 10.6 x 1.7 插舌槽）
+_bottom_tongues = [box(10.0, 1.3, 3.0, at=(sx * 12.0, 30.05, DOOR_Z0 - 0.5)) for sx in [-1, 1]]
+
+wedge_rear_cover = _cover_raw_plate
+  | cut(_flex_window)
+  | cut(_top_notch)
+  | add(_flex_center_block)
+  | add(_flex_left_beam)
+  | add(_flex_right_beam)
+  | add(_top_snap_barb)
+  | add(_bottom_tongues)
+  | cut(_thumb_grooves)
   | mat("cover_tint", color=(0.58, 0.62, 0.68), metallic=0.65, roughness=0.35)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
+# ==============================================================================
+# 标准件（TowerPro SG90 + 6805 轴承，尺寸与 R02/R03 完全一致）
+# ==============================================================================
 _brg_outer = pipe(18.50, 15.80, BRG_H, segs=64) | move(0, AXIS_Y, BRG_Z0 + BRG_H / 2.0)
 _brg_inner = pipe(14.30, 12.50, BRG_H, segs=64) | move(0, AXIS_Y, BRG_Z0 + BRG_H / 2.0)
 _brg_seal = pipe(15.85, 14.25, BRG_H - 1.2, segs=64) | move(0, AXIS_Y, BRG_Z0 + BRG_H / 2.0)
-bearing_6805 = _brg_outer | add(_brg_inner) | add(_brg_seal) | bisect(normal=(-1, 0, 0), offset=0.0)
+bearing_6805 = _brg_outer
+  | add(_brg_inner)
+  | add(_brg_seal)
   | mat("steel_bearing", color=(0.56, 0.62, 0.70), metallic=0.92, roughness=0.22)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
 _sg90_body = box(SERVO_LEN, SERVO_WID, SERVO_H, at=(SERVO_XC, AXIS_Y, SERVO_Z0 + SERVO_H / 2.0))
 _sg90_tabs = box(32.2, SERVO_WID, 2.5, at=(SERVO_XC, AXIS_Y, SERVO_TAB_Z0 + 1.25))
@@ -183,35 +366,90 @@ _sg90_boss = cyl(5.9, 4.0, segs=32, at=(0, AXIS_Y, SERVO_Z0 + 24.50))
 _sg90_gear2 = cyl(2.75, 3.5, segs=24, at=(6.0, AXIS_Y, SERVO_Z0 + 24.25))
 _sg90_spline = cyl(2.4, 3.0, segs=24, at=(0, AXIS_Y, SERVO_Z0 + 28.00))
 _sg90_horn = box(4.8, 19.8, 1.8, at=(0, AXIS_Y, SERVO_Z0 + 27.40))
-sg90_servo = _sg90_body | add(_sg90_tabs) | add(_sg90_boss) | add(_sg90_gear2) | add(_sg90_spline) | add(_sg90_horn)
+# SG90 安装耳定位孔 Ø2.0（孔距 27.6，与底座立柱螺孔同轴）+ 舵盘中心螺丝孔
+_sg90_ear_holes = [cyl(1.00, 4.0, segs=20, at=(x, AXIS_Y, SERVO_TAB_Z0 + 1.25)) for x in [-8.3, 19.3]]
+_sg90_horn_hole = cyl(1.00, 4.0, segs=20, at=(0, AXIS_Y, SERVO_Z0 + 28.00))
+# -X 端面出线口（宽 5.4 x 高 3.2，深 1.6），三芯线从这里引出（SG90 出线在轴端 -X 一侧）
+_sg90_wire_exit = box(4.0, 5.4, 3.2, at=(-6.3, AXIS_Y, 7.0))
+sg90_servo = _sg90_body
+  | add(_sg90_tabs)
+  | add(_sg90_boss)
+  | add(_sg90_gear2)
+  | add(_sg90_spline)
+  | add(_sg90_horn)
+  | cut(_sg90_ear_holes)
+  | cut(_sg90_horn_hole)
+  | cut(_sg90_wire_exit)
   | mat("sg90_blue", color=(0.12, 0.42, 0.85), metallic=0.10, roughness=0.38)
+  | bisect(normal=(-1, 0, 0), offset=0.0)
 
-_usbc_plug = box(11.5, 6.4, 14.0, at=(0, -10.5, 12.0)) | rot(-45, 0, 0) | move(0, WEDGE_Y0, TOTAL_H + 1.0)
-ref_usbc_cable = tube([
-  (0, -47.3, 75.6),
-  (0, -43.5, 71.5),
-  (0, -37.0, 67.2),
-  (0, -26.0, 64.6),
-  (0, -13.0, 63.2),
-  (0, -2.0, 61.0),
-  (0, 4.2, 56.5),
-  (0, 6.2, 50.5),
-  (0, 6.5, 44.5),
-  (-3.5, 6.8, 41.0),
-  (-9.5, 7.0, 39.0),
-  (-17.5, 7.0, 35.0),
-  (-25.0, 2.0, 25.0),
-  (-32.0, -9.0, 16.5),
-  (-38.0, -24.0, 11.0)
-], r=2.1) | add(_usbc_plug)
-  | mat("cable_cyan", color=(0.14, 0.68, 0.80), metallic=0.05, roughness=0.4)
+# --- 自动间隙与剖面校验 ---
 
-ref_typec_board = box(18.0, 12.0, 1.6, at=(_tc_x, BASE_D / 2 - WALL - 6.0, _tc_z - 2.6))
-  | add(pill_y(9.0, 3.2, BASE_D / 2 - WALL - 6.0, BASE_D / 2 - 0.5) | move(_tc_x, 0, _tc_z))
-  | mat("pcb_green", color=(0.15, 0.55, 0.30), metallic=0.15, roughness=0.45)
-
-ref_phone = box(76.0, 8.5, 152.0, at=(0, -10.5, 94.0))
-  | rot(-45, 0, 0)
-  | move(0, WEDGE_Y0, TOTAL_H + 1.0)
+# --- 参考件：76 x 8.5 x 152 手机（背面距托面 1.4 mm，底边落在托脚台阶上）---
+ref_phone = box(76.0, 8.5, 152.0, at=(0, -5.65, 90.5))
+  | rot(-30, 0, 0)
+  | move(0, _face_oy, _face_oz)
   | bisect(normal=(-1, 0, 0), offset=0.0)
   | mat("phone_glass", color=(0.14, 0.16, 0.19), metallic=0.2, roughness=0.2, alpha=0.45)
+
+# --- 参考件：USB-C 充电线（手机底口 -> 托脚走线孔 -> 斜撑内腔 -> Ø19 中空轴 -> 联轴器+X 走线窗 -> 底壳 -> 背部 Type-C）---
+_usbc_plug = box(8.6, 2.8, 9.0, at=(0, -5.65, 10.0)) | rot(-30, 0, 0) | move(0, _face_oy, _face_oz)
+_base_plug = box(8.4, 6.0, 2.6, at=(0, 30.8, 14.5))
+ref_usbc_cable = tube([
+  (0.00, -26.14, 59.55),
+  (0.00, -22.48, 58.59),
+  (0.00, -12.71, 53.53),
+  (0.00, -8.00, 54.60),
+  (0.00, -3.00, 53.80),
+  (0.00, 0.00, 52.50),
+  (0.00, 0.00, 44.00),
+  (0.00, 0.00, 40.00),
+  (3.50, 0.00, 38.20),
+  (6.80, 0.00, 36.20),
+  (8.20, 0.00, 33.70),
+  (11.00, 0.00, 32.50),
+  (14.50, 0.00, 31.80),
+  (17.50, 0.00, 31.50),
+  (17.50, 2.60, 30.90),
+  (16.20, 6.40, 28.80),
+  (13.60, 9.60, 26.20),
+  (10.50, 12.00, 22.80),
+  (6.80, 14.00, 19.30),
+  (3.00, 16.50, 16.40),
+  (0.50, 20.00, 15.00),
+  (0.00, 24.50, 14.50),
+  (0.00, 28.50, 14.50)
+], r=1.8) | add(_usbc_plug) | add(_base_plug)
+  | mat("cable_cyan", color=(0.14, 0.68, 0.80), metallic=0.05, roughness=0.4)
+
+ref_typec_board = box(18.0, 12.0, 1.6, at=(0, 25.6, 11.3))
+  | add(pill_y(9.0, 3.2, BASE_D / 2 - WALL - 6.0, BASE_D / 2 - 0.5) | move(0, 0, _tc_z))
+  | mat("pcb_green", color=(0.15, 0.55, 0.30), metallic=0.15, roughness=0.45)
+
+# --- 参考件：SG90 三芯线（+X 出线口 -> 底座右侧缺口 -> 联轴器走线槽 -> 中空轴 -> 斜撑内腔）---
+ref_servo_wire = tube([
+  (-5.60, 0.00, 7.00),
+  (-10.00, 0.00, 7.00),
+  (-14.80, 0.00, 7.10),
+  (-17.20, 0.00, 9.60),
+  (-18.20, 0.00, 14.00),
+  (-18.20, 0.00, 20.00),
+  (-18.00, 0.00, 25.00),
+  (-16.00, 3.00, 27.40),
+  (-12.00, 7.50, 27.80),
+  (-6.00, 8.00, 27.80),
+  (0.00, 8.00, 27.80),
+  (4.80, 8.00, 27.80),
+  (7.80, 5.80, 28.40),
+  (8.50, 3.90, 30.20),
+  (7.80, 3.50, 32.80),
+  (6.60, 3.50, 35.00),
+  (5.40, 3.50, 40.00),
+  (4.60, 3.50, 44.00),
+  (3.80, 3.50, 48.00),
+  (2.90, 3.50, 51.00),
+  (2.00, 3.60, 53.60),
+  (1.00, 4.50, 55.80),
+  (0.00, 5.50, 57.60)
+], r=1.4)
+  | mat("servo_wire_yellow", color=(0.95, 0.72, 0.12), metallic=0.05, roughness=0.4)
