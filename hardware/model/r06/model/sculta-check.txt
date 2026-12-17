@@ -1,0 +1,41 @@
+OK [462.31ms] parts=13 unit=mm
+- base: V=1315 F=2650 WT=ok NM=0 B=0 g=6 vol=63256.540 bbox=[-35.00,-35.00,0.00]..[35.00,35.00,46.00] size=[70.00,70.00,46.00]
+  tags: back(34) bevel(480) bottom(536) front(34) left(45) right(29) side(1346) top(554)
+- base_lid: V=1540 F=3108 WT=ok NM=0 B=0 g=8 vol=27038.066 bbox=[-35.00,-35.00,46.00]..[35.00,35.00,56.00] size=[70.00,70.00,10.00]
+  tags: bevel(264) bore(64) bottom(1136) front(8) side(1360) top(276)
+- bearing_6805: V=768 F=1536 WT=ok NM=0 B=0 g=1 vol=3913.848 bbox=[-18.50,-18.50,42.70]..[18.50,18.50,49.70] size=[37.00,37.00,7.00]
+  tags: bore(384) bottom(384) side(384) top(384)
+- bearing_keeper: V=864 F=1744 WT=ok NM=0 B=0 g=5 vol=5670.803 bbox=[-25.60,-25.60,40.45]..[25.60,25.60,46.00] size=[51.20,51.20,5.55]
+  tags: bore(192) bottom(488) side(768) top(296)
+- dowel_left_ref: V=96 F=50 WT=ok NM=0 B=0 g=0 vol=97.895 bbox=[-9.50,-20.50,53.40]..[-4.50,-15.50,58.40] size=[5.00,5.00,5.00]
+  tags: bottom(1) side(48) top(1)
+- dowel_right_ref: V=96 F=50 WT=ok NM=0 B=0 g=0 vol=97.895 bbox=[4.50,-20.50,53.40]..[9.50,-15.50,58.40] size=[5.00,5.00,5.00]
+  tags: bottom(1) side(48) top(1)
+- rotor: V=1528 F=3072 WT=ok NM=0 B=0 g=5 vol=10991.134 bbox=[-26.00,-26.00,32.30]..[26.00,26.00,56.00] size=[52.00,52.00,23.70]
+  tags: back(4) bore(210) bottom(918) front(4) side(1426) top(510)
+- servo_coupler: V=377 F=762 WT=ok NM=0 B=0 g=3 vol=2009.201 bbox=[-13.80,-13.80,29.95]..[12.64,13.80,35.30] size=[26.44,27.60,5.35]
+  tags: back(6) bevel(23) bore(32) bottom(151) front(6) left(11) right(10) side(323)
+- sg90_servo: V=310 F=624 WT=ok NM=0 B=0 g=2 vol=7165.934 bbox=[-10.60,-9.90,3.60]..[21.60,9.90,33.10] size=[32.20,19.80,29.50]
+  tags: back(14) bottom(84) front(14) left(18) right(13) side(272) top(209)
+- shaft_clip_ref: V=368 F=386 WT=ok NM=0 B=0 g=0 vol=309.439 bbox=[-15.20,-15.20,41.25]..[14.98,15.20,42.45] size=[30.18,30.40,1.20]
+  tags: back(2) bore(94) bottom(96) front(2) side(96) top(96)
+- typec_adapter: V=179 F=366 WT=ok NM=0 B=0 g=3 vol=1167.571 bbox=[-14.70,31.85,5.55]..[14.70,36.60,26.05] size=[29.40,4.75,20.50]
+  tags: back(71) bevel(48) bevel_corner(32) bottom(6) front(71) left(6) right(6) side(112)
+- wedge_60deg: V=2472 F=4964 WT=ok NM=0 B=0 g=6 vol=71188.261 bbox=[-38.40,-36.17,56.00]..[38.40,32.00,117.37] size=[76.80,68.17,61.37]
+  tags: back(21) bevel(1178) bevel_corner(738) bisect_cap(236) bottom(187) front(12) left(17) right(17)
+- wedge_rear_cover: V=159 F=318 WT=ok NM=0 B=0 g=1 vol=4597.738 bbox=[-20.30,28.80,58.35]..[20.30,32.00,101.20] size=[40.60,3.20,42.85]
+  tags: back(42) bevel(56) bevel_corner(32) bottom(43) front(26) left(32) right(31) side(20)
+diff: +base (vol=63256.540); +base_lid (vol=27038.066); +bearing_6805 (vol=3913.848); +bearing_keeper (vol=5670.803); +dowel_left_ref (vol=97.895); +dowel_right_ref (vol=97.895); +rotor (vol=10991.134); +servo_coupler (vol=2009.201); +sg90_servo (vol=7165.934); +shaft_clip_ref (vol=309.439); +typec_adapter (vol=1167.571); +wedge_60deg (vol=71188.261); +wedge_rear_cover (vol=4597.738)
+WARN: line 299 ('_toe_right'): bevel: width=0.1 clamped to 0.0820 to fit edge geometry | line 300 ('_toe_left'): bevel: width=0.1 clamped to 0.0820 to fit edge geometry
+query: clearance(base, rotor): CLEAR min_dist=6.5414 closest_a=[-20.889,20.889,46.000] closest_b=[-18.385,18.385,51.500]
+query: clearance(base_lid, rotor): CLEAR min_dist=0.3995 closest_a=[0.020,-24.399,49.700] closest_b=[-0.000,-24.000,49.700]
+query: clearance(servo_coupler, rotor): CLEAR min_dist=0.2000 closest_a=[6.150,10.652,32.100] closest_b=[6.150,10.652,32.300]
+query: clearance(bearing_6805, base_lid): CLEAR min_dist=0.2000 closest_a=[-18.411,-1.813,49.700] closest_b=[-18.411,-1.813,49.900]
+query: clearance(bearing_6805, rotor): CONTACT (min_dist=0.0000, aabb_gap=[-44.500,-44.500,-13.300])
+query: clearance(sg90_servo, base): INTERSECTING (min_dist=0.0000, aabb_gap=[-45.600,-44.900,-33.100])
+query: clearance(sg90_servo, servo_coupler): CLEAR min_dist=0.2479 closest_a=[2.318,0.621,32.300] closest_b=[2.547,0.716,32.300]
+query: clearance(wedge_60deg, rotor): CONTACT (min_dist=0.0000, aabb_gap=[-64.400,-58.000,0.000])
+query: clearance(wedge_rear_cover, wedge_60deg): CLEAR min_dist=0.2000 closest_a=[-17.550,28.800,61.450] closest_b=[-17.550,28.600,61.450]
+query: clearance(wedge_60deg, base_lid): CLEAR min_dist=0.5000 closest_a=[-22.715,31.135,56.000] closest_b=[-22.715,31.135,55.500]
+query: clearance(bearing_keeper, servo_coupler): CLEAR min_dist=5.9593 closest_a=[10.147,-13.386,40.450] closest_b=[8.401,-10.948,35.300]
+query: section(rotor, z=54.000): loops=8 area=1757.0500 perim=299.8362 xy=[-26.000,-26.000]..[26.000,26.000] size=[52.000,52.000]

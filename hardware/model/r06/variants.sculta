@@ -1,0 +1,11 @@
+# Append to the primary model for small, independent fit samples.
+def port_coupon(w,h) = box(21,16,TYPEC_CLIP_T,z0=0) | cut(box(w,h,4,at=(0,0,0.8)))
+def shaft_coupon(d) = revolve([(9.5,0),(d/2-0.3,0),(d/2,0.3),(d/2,5),(9.5,5),(9.5,0)],segs=96)
+coupon_typec_small = port_coupon(TYPEC_AP_W-0.4,TYPEC_AP_H-0.4)
+coupon_typec_nominal = port_coupon(TYPEC_AP_W,TYPEC_AP_H)
+coupon_typec_large = port_coupon(TYPEC_AP_W+0.4,TYPEC_AP_H+0.4)
+coupon_shaft_248 = shaft_coupon(24.80)
+coupon_shaft_249 = shaft_coupon(24.90)
+coupon_shaft_250 = shaft_coupon(25.00)
+# 保留支架底面、托脚根部和后盖底舌区，用于小批首层和装配试样。
+coupon_wedge_foot = wedge_60deg | bisect(normal=(0,0,1),offset=TOTAL_H+10) | move(0,0,-TOTAL_H)
